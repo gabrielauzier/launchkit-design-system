@@ -5,7 +5,7 @@ import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { DesignSystemProvider } from '../providers/design-system-provider'
-import { useDisplayLocale } from './use-display-locale'
+import { useDateLocale, useDisplayLocale } from './use-display-locale'
 
 async function i18nIn(language: string): Promise<I18n> {
   const instance = createInstance()
@@ -47,5 +47,21 @@ describe('useDisplayLocale', () => {
     const { result } = renderHook(() => useDisplayLocale(), { wrapper })
 
     expect(result.current).toBe('pt-BR')
+  })
+})
+
+describe('useDateLocale', () => {
+  it.each([
+    ['en', 'en-US'],
+    ['pt-BR', 'pt-BR'],
+  ])('returns the date convention of the interface language: %s gives %s', async (language, expected) => {
+    const i18n = await i18nIn(language)
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+    )
+
+    const { result } = renderHook(() => useDateLocale(), { wrapper })
+
+    expect(result.current).toBe(expected)
   })
 })
