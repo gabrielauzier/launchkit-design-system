@@ -1,10 +1,17 @@
 import type { Decorator, Preview } from '@storybook/react-vite'
-import { withThemeByClassName } from '@storybook/addon-themes'
+import { DecoratorHelpers } from '@storybook/addon-themes'
 import { createInstance, type i18n as I18n } from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
+import { addons } from 'storybook/preview-api'
 
 import './preview.css'
 import { DesignSystemProvider, TooltipProvider, designSystemResources } from '../src/index'
+import {
+  applyTheme,
+  findParentPreviewDocument,
+  followThemeGlobal,
+  mirrorParentTheme,
+} from './theme-sync'
 
 type StoryLocale = keyof typeof designSystemResources
 
@@ -47,17 +54,26 @@ const withProviders: Decorator = (Story, context) => {
   )
 }
 
+// Adds the theme control to the toolbar. It writes the `theme` global.
+DecoratorHelpers.initializeThemeState(['light', 'dark'], 'light')
+
+// The class goes on <html>, the one ancestor shared by the story, the docs
+// page and the layers that Radix portals into <body>. A story frame inside a
+// documentation page gets no globals, so it copies the page that holds it.
+const parentPreviewDocument = findParentPreviewDocument(window)
+if (parentPreviewDocument) {
+  mirrorParentTheme(parentPreviewDocument, document)
+} else {
+  followThemeGlobal(addons.getChannel(), document)
+}
+
 const preview: Preview = {
-  decorators: [
-    withProviders,
-    // Adds the theme control to the toolbar and puts the class on <html>, the
-    // one ancestor shared by the story, the docs page and the layers that
-    // Radix portals into <body>.
-    withThemeByClassName({
-      themes: { light: '', dark: 'dark' },
-      defaultTheme: 'light',
-    }),
-  ],
+  decorators: [withProviders],
+  // A story composed outside Storybook (the tests) has no channel events, so
+  // the theme of its globals is also applied before it renders.
+  beforeEach: ({ globals }) => {
+    if (!parentPreviewDocument) applyTheme(document, globals.theme)
+  },
   parameters: {
     controls: { expanded: true },
     // The sidebar starts with the introduction page; inside each group the
