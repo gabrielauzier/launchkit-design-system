@@ -1,0 +1,30 @@
+/* The stylesheet of the package, exported as `@launchkit/design-system/styles.css`.
+   It declares the font stack and downloads no font file: loading the typeface
+   is the decision of the app that consumes the package. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./tokens.css";
+@import "./theme.css";
+
+/* The consumer's Tailwind does not scan node_modules by default, so point it
+   at the sources of the package and its classes are generated. */
+@source "../";
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Geist', 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02","cv03","cv04","cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.035em;
+  }
+}
