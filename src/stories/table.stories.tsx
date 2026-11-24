@@ -29,6 +29,22 @@ const meta = {
       },
     },
   },
+  // The parts only wrap native table elements, so the docs addon finds no
+  // prop of their own to list. These two are what a screen sets on them.
+  argTypes: {
+    className: {
+      control: 'text',
+      description:
+        'Classes a mais para o elemento. `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell` e `TableCaption` aceitam `className` e juntam o valor às classes que já têm.',
+      table: { type: { summary: 'string' } },
+    },
+    children: {
+      control: false,
+      description:
+        'As partes da tabela: `TableCaption`, `TableHeader`, `TableBody` e `TableFooter` dentro do `Table`; `TableRow` dentro deles; `TableHead` e `TableCell` dentro de `TableRow`. Cada parte também repassa os atributos do elemento nativo que desenha (`colSpan`, `data-state` e os demais).',
+      table: { type: { summary: 'ReactNode' } },
+    },
+  },
   render: (args) => (
     <Table {...args}>
       <TableHeader>

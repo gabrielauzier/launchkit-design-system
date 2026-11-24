@@ -77,7 +77,6 @@ function ProjectForm({ validateOnMount = false }: { validateOnMount?: boolean })
 const meta = {
   title: 'Componentes/Form',
   component: Form,
-  subcomponents: { FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage },
   tags: ['autodocs'],
   parameters: {
     docs: {
@@ -86,7 +85,77 @@ const meta = {
           'Peças para montar um formulário com react-hook-form. O `Form` dá o contexto; `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormDescription` e `FormMessage` ligam o rótulo, o campo e a mensagem de erro.',
       },
     },
-    controls: { disable: true },
+  },
+  // One table for all the parts, grouped by part. The docs addon reads no
+  // prop from them (a tab per part would say "no controls"), and the stories
+  // take no args, so no row has a control: the table says what each part takes.
+  argTypes: {
+    '...form': {
+      control: false,
+      description:
+        'O `Form` recebe, espalhado, tudo o que `useForm` devolve: `<Form {...form}>`.',
+      table: { category: 'Form', type: { summary: 'UseFormReturn' } },
+    },
+    name: {
+      control: false,
+      description: 'Nome do campo nos valores do formulário.',
+      type: { name: 'string', required: true },
+      table: { category: 'FormField', type: { summary: 'FieldPath<TFieldValues>' } },
+    },
+    control: {
+      control: false,
+      description: 'O `control` devolvido por `useForm`. Sem ele, o campo usa o do `Form` em volta.',
+      table: { category: 'FormField', type: { summary: 'Control<TFieldValues>' } },
+    },
+    render: {
+      control: false,
+      description:
+        'Desenha o campo. Recebe `field` (para espalhar no controle), `fieldState` e `formState`.',
+      type: { name: 'function', required: true },
+      table: {
+        category: 'FormField',
+        type: { summary: '({ field, fieldState, formState }) => ReactElement' },
+      },
+    },
+    rules: {
+      control: false,
+      description:
+        'Regras de validação do react-hook-form: `required`, `minLength`, `validate` e as demais.',
+      table: { category: 'FormField', type: { summary: 'RegisterOptions' } },
+    },
+    defaultValue: {
+      control: false,
+      description: 'Valor inicial do campo, quando não vem de `defaultValues` do `useForm`.',
+      table: { category: 'FormField', type: { summary: 'FieldPathValue<TFieldValues, TName>' } },
+    },
+    disabled: {
+      control: false,
+      description: 'Desabilita o campo e tira o valor dele do envio.',
+      table: { category: 'FormField', type: { summary: 'boolean' } },
+    },
+    shouldUnregister: {
+      control: false,
+      description: 'Remove o valor do formulário quando o campo sai da tela.',
+      table: { category: 'FormField', type: { summary: 'boolean' } },
+    },
+    className: {
+      control: false,
+      description:
+        'Classes a mais. `FormItem`, `FormLabel`, `FormDescription` e `FormMessage` aceitam `className` e os atributos do elemento que desenham.',
+      table: {
+        category: 'FormItem, FormLabel, FormDescription e FormMessage',
+        type: { summary: 'string' },
+      },
+    },
+    children: {
+      control: false,
+      description:
+        'Conteúdo da parte. No `FormControl`, um único elemento, que recebe o `id`, o `aria-describedby` e o `aria-invalid` do campo. No `FormMessage`, o texto mostrado quando o campo não tem erro.',
+      table: {
+        category: 'FormItem, FormLabel, FormControl, FormDescription e FormMessage',
+        type: { summary: 'ReactNode' },
+      },
+    },
   },
 } satisfies Meta
 
