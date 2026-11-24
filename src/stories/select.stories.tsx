@@ -79,7 +79,12 @@ type Story = StoryObj<typeof meta>
 
 export const Open: Story = {
   name: 'Aberto',
-  parameters: { docs: { story: { inline: false, iframeHeight: 320 } } },
+  parameters: {
+    docs: { story: { inline: false, iframeHeight: 360 } },
+    // The list opens with the selected item over the trigger, so it needs
+    // room above the trigger as well as below.
+    layout: 'centered',
+  },
   args: { defaultOpen: true, defaultValue: 'em-andamento' },
 }
 
