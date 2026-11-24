@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Play } from 'lucide-react'
 
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '../index'
+import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../index'
 
 type TooltipSide = NonNullable<ComponentProps<typeof TooltipContent>['side']>
 
@@ -31,6 +31,15 @@ const meta = {
     },
     layout: 'centered',
   },
+  // The stories supply the provider the tooltip needs, as the app does at its
+  // root.
+  decorators: [
+    (Story) => (
+      <TooltipProvider>
+        <Story />
+      </TooltipProvider>
+    ),
+  ],
   render: (args) => (
     <Tooltip {...args}>
       <TooltipTrigger asChild>

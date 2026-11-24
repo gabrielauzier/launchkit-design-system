@@ -38,10 +38,14 @@ export function followThemeGlobal(channel: ThemeChannel, target: Document): void
   }
 }
 
+/** The theme a document shows, read from its class. */
+export function themeOf(source: Document): 'light' | 'dark' {
+  return source.documentElement.classList.contains(DARK_CLASS) ? 'dark' : 'light'
+}
+
 /** Copies the theme of the parent document now and whenever it changes. */
 export function mirrorParentTheme(parent: Document, target: Document): void {
-  const sync = () =>
-    applyTheme(target, parent.documentElement.classList.contains(DARK_CLASS) ? 'dark' : 'light')
+  const sync = () => applyTheme(target, themeOf(parent))
   sync()
   new MutationObserver(sync).observe(parent.documentElement, {
     attributes: true,

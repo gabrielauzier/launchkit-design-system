@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { ThemeProvider } from 'next-themes'
 import { toast } from 'sonner'
 
 import { Button, Toaster } from '../index'
@@ -24,7 +25,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Região onde os avisos (toasts) aparecem. O app monta um `Toaster` na raiz e dispara os avisos com `toast` do pacote `sonner`. O tema vem do `next-themes`; sem um provedor de tema, como aqui, a história passa o tema da barra por `theme`.',
+          'Região onde os avisos (toasts) aparecem. O app monta um `Toaster` na raiz e dispara os avisos com `toast` do pacote `sonner`. O tema vem do `next-themes`: aqui, as histórias montam o provedor de tema com o tema da barra.',
       },
       // Every Toaster on a page shows every toast, so each story gets a frame
       // of its own in the documentation page.
@@ -38,11 +39,29 @@ const meta = {
       options: ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'],
     },
   },
-  // The story supplies the Toaster itself, with the theme of the toolbar.
+  // The stories supply the theme provider the Toaster reads, as the app does
+  // at its root, set to the theme of the toolbar. `useTheme` gives the Toaster
+  // the provider's own theme, not the forced one, so that theme is also the
+  // default, and the key starts the provider again when the toolbar changes.
+  // The provider writes a data attribute and nothing else: the `dark` class
+  // belongs to the theme control.
   decorators: [
-    (Story, context) => (
-      <Story args={{ ...context.args, theme: context.globals.theme === 'dark' ? 'dark' : 'light' }} />
-    ),
+    (Story, context) => {
+      const theme = context.globals.theme === 'dark' ? 'dark' : 'light'
+      return (
+        <ThemeProvider
+          key={theme}
+          forcedTheme={theme}
+          defaultTheme={theme}
+          attribute="data-toast-theme"
+          storageKey="launchkit-ds-toast-story-theme"
+          enableSystem={false}
+          enableColorScheme={false}
+        >
+          <Story />
+        </ThemeProvider>
+      )
+    },
   ],
 } satisfies Meta<typeof Toaster>
 

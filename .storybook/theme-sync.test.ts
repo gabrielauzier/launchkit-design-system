@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { applyTheme, findParentPreviewDocument, followThemeGlobal, mirrorParentTheme } from './theme-sync'
+import {
+  applyTheme,
+  findParentPreviewDocument,
+  followThemeGlobal,
+  mirrorParentTheme,
+  themeOf,
+} from './theme-sync'
 
 type GlobalsPayload = { globals?: Record<string, unknown> }
 type Listener = (this: { source?: string }, payload: GlobalsPayload) => void
@@ -43,6 +49,16 @@ describe('applyTheme', () => {
     applyTheme(target, 'dark')
     applyTheme(target, undefined)
     expect(isDark(target)).toBe(false)
+  })
+})
+
+describe('themeOf', () => {
+  it('reads dark from a document with the dark class and light from any other', () => {
+    const source = newDocument()
+    expect(themeOf(source)).toBe('light')
+
+    source.documentElement.className = 'sb-show-main dark'
+    expect(themeOf(source)).toBe('dark')
   })
 })
 
