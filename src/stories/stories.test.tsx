@@ -15,6 +15,10 @@ type RunnableStory = { run: () => Promise<void> }
 
 const storyModules = import.meta.glob<StoriesModule>('./**/*.stories.tsx', { eager: true })
 
+// The component files, never loaded here: only their paths are read. A
+// component is a module of components/ui that is not a test.
+const componentFiles = import.meta.glob(['../components/ui/*.tsx', '!../components/ui/*.test.tsx'])
+
 const annotations = setProjectAnnotations([preview])
 beforeAll(annotations.beforeAll)
 
@@ -28,6 +32,26 @@ describe('stories', () => {
       })
     }
   }
+})
+
+describe('completeness', () => {
+  it('has a stories file with a documentation page for each of the 26 components', () => {
+    const components = Object.keys(componentFiles)
+      .map((path) => /\/([^/]+)\.tsx$/.exec(path)?.[1] ?? path)
+      .sort()
+
+    // A component's stories file sits at the top of this folder, is named
+    // after the component file, and asks for a docs page with `autodocs`.
+    const documented = Object.entries(storyModules).flatMap(([path, storyModule]) => {
+      const name = /^\.\/([^/]+)\.stories\.tsx$/.exec(path)?.[1]
+      const tags: unknown = (storyModule as { default?: { tags?: unknown } }).default?.tags
+      return name && Array.isArray(tags) && tags.includes('autodocs') ? [name] : []
+    })
+
+    expect(components).toHaveLength(26)
+    expect(components.filter((component) => !documented.includes(component))).toEqual([])
+    expect(documented.filter((name) => components.includes(name))).toHaveLength(26)
+  })
 })
 
 describe('theme control', () => {
