@@ -51,6 +51,21 @@ describe('useDisplayLocale', () => {
 })
 
 describe('useDateLocale', () => {
+  it('returns the date locale given to DesignSystemProvider, not the display locale', async () => {
+    const i18n = await i18nIn('en')
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <I18nextProvider i18n={i18n}>
+        <DesignSystemProvider displayLocale="de-DE" dateLocale="en-GB">
+          {children}
+        </DesignSystemProvider>
+      </I18nextProvider>
+    )
+
+    const { result } = renderHook(() => useDateLocale(), { wrapper })
+
+    expect(result.current).toBe('en-GB')
+  })
+
   it.each([
     ['en', 'en-US'],
     ['pt-BR', 'pt-BR'],

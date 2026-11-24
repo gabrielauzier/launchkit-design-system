@@ -27,6 +27,6 @@ export * from './components/ui/table'
 export * from './components/ui/tabs'
 export * from './components/ui/tooltip'
 
-export { DesignSystemProvider } from './providers/design-system-provider'
-export { useDisplayLocale } from './hooks/use-display-locale'
+export { DesignSystemProvider, type DesignSystemProviderProps } from './providers/design-system-provider'
+export { useDateLocale, useDisplayLocale } from './hooks/use-display-locale'
 export { designSystemResources } from './i18n/resources'

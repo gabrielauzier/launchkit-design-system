@@ -76,7 +76,7 @@ const COMPONENT_NAMES = [
     'Tooltip', 'TooltipTrigger', 'TooltipContent', 'TooltipProvider',
 ]
 
-const PACKAGE_NAMES = ['DesignSystemProvider', 'useDisplayLocale', 'designSystemResources']
+const PACKAGE_NAMES = ['DesignSystemProvider', 'useDisplayLocale', 'useDateLocale', 'designSystemResources']
 
 describe('entry point', () => {
   it('exports every name of the 26 component modules', () => {
