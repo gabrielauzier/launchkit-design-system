@@ -98,4 +98,14 @@ describe('introduction page', () => {
 
     expect(prose).toContain('O `frontend/` ainda não usa este pacote.')
   })
+
+  it('states how to install the package: a dependency on its folder, by the package name', () => {
+    // The install block is the manifest fragment an app adds to its own
+    // `package.json`.
+    const fragment = /^```json\n(.*?)\n```$/ms.exec(page)?.[1] ?? '{}'
+
+    expect(JSON.parse(fragment)).toEqual({
+      dependencies: { '@launchkit/design-system': 'file:../design-system-launchkit' },
+    })
+  })
 })
