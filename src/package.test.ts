@@ -1,0 +1,101 @@
+/**
+ * Facts about the package that live in one line of a config file or of the
+ * introduction page, and that nothing else would miss if the line changed:
+ * its name and folder, the port of its Storybook, and what the introduction
+ * page has to tell the reader.
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const PACKAGE_ROOT = path.resolve(import.meta.dirname, '..')
+const REPOSITORY_ROOT = path.dirname(PACKAGE_ROOT)
+
+const manifest = JSON.parse(readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf8')) as {
+  name: string
+  scripts: Record<string, string>
+}
+
+// The component each module of components/ui is known by: the name its
+// documentation page and the introduction page use for it.
+const MAIN_COMPONENT: Record<string, string> = {
+  avatar: 'Avatar',
+  badge: 'Badge',
+  button: 'Button',
+  calendar: 'Calendar',
+  card: 'Card',
+  checkbox: 'Checkbox',
+  command: 'Command',
+  'date-picker-input': 'DatePickerInput',
+  'date-range-picker': 'DateRangePicker',
+  dialog: 'Dialog',
+  'dropdown-menu': 'DropdownMenu',
+  'duration-input': 'DurationInput',
+  form: 'Form',
+  input: 'Input',
+  label: 'Label',
+  monthpicker: 'MonthPicker',
+  popover: 'Popover',
+  progress: 'Progress',
+  select: 'Select',
+  separator: 'Separator',
+  skeleton: 'Skeleton',
+  sonner: 'Toaster',
+  switch: 'Switch',
+  table: 'Table',
+  tabs: 'Tabs',
+  tooltip: 'Tooltip',
+}
+
+const componentModules = import.meta.glob<Record<string, unknown>>(
+  ['./components/ui/*.tsx', '!./components/ui/*.test.tsx'],
+  { eager: true },
+)
+
+describe('package', () => {
+  it('is named @launchkit/design-system and lives in design-system-launchkit at the repository root', () => {
+    expect(manifest.name).toBe('@launchkit/design-system')
+    expect(path.basename(PACKAGE_ROOT)).toBe('design-system-launchkit')
+    // The repository root is the folder that holds the app and the workflows.
+    expect(existsSync(path.join(REPOSITORY_ROOT, 'frontend'))).toBe(true)
+    expect(existsSync(path.join(REPOSITORY_ROOT, '.github'))).toBe(true)
+  })
+
+  it('serves its Storybook on port 6007', () => {
+    expect(manifest.scripts.storybook).toMatch(/^storybook dev (?:.* )?-p 6007(?: |$)/)
+  })
+})
+
+describe('introduction page', () => {
+  // Line breaks of the prose are not part of what the page says.
+  const page = readFileSync(path.join(PACKAGE_ROOT, 'src/docs/Introducao.mdx'), 'utf8')
+  const prose = page.replace(/\s+/g, ' ')
+
+  it('shows how to import the package, lists the 26 components and says the app does not use it yet', () => {
+    // The usage example: the stylesheet, then a component, both by the
+    // package name.
+    const usage =
+      /^import '@launchkit\/design-system\/styles\.css'\nimport \{ (\w+) \} from '@launchkit\/design-system'$/m.exec(
+        page,
+      )
+    expect(usage?.[1]).toBeDefined()
+    expect(Object.values(MAIN_COMPONENT)).toContain(usage?.[1])
+
+    // The list is the section "Componentes"; a name counts as a whole word,
+    // so `Input` is not found inside `DurationInput`.
+    const components = /\n## Componentes\n(.*?)\n## /s.exec(page)?.[1] ?? ''
+    const modules = Object.entries(componentModules).map(([file, exports]) => ({
+      module: /\/([^/]+)\.tsx$/.exec(file)?.[1] ?? file,
+      exports,
+    }))
+    expect(modules).toHaveLength(26)
+    const notExported = modules.filter(({ module, exports }) => !(MAIN_COMPONENT[module] in exports))
+    expect(notExported.map(({ module }) => module)).toEqual([])
+    const notListed = modules
+      .map(({ module }) => MAIN_COMPONENT[module])
+      .filter((name) => !new RegExp(`\\b${name}\\b`).test(components))
+    expect(notListed).toEqual([])
+
+    expect(prose).toContain('O `frontend/` ainda não usa este pacote.')
+  })
+})
