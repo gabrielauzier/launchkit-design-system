@@ -60,6 +60,11 @@ const preview: Preview = {
   ],
   parameters: {
     controls: { expanded: true },
+    // The sidebar starts with the introduction page; inside each group the
+    // entries stay in alphabetical order.
+    options: {
+      storySort: { method: 'alphabetical', order: ['Introdução', 'Fundamentos', 'Componentes'] },
+    },
   },
 }
 

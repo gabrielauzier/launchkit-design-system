@@ -1,0 +1,131 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Introdução" />
+
+# Launchkit Design System
+
+Os 26 componentes de base e os tokens de cor, raio e tipografia do app, no pacote
+`@launchkit/design-system`.
+
+O `frontend/` ainda não usa este pacote. Ele continua com a cópia dele dos componentes em
+`frontend/src/components/ui`, e a troca dos imports fica para uma entrega posterior. Veja
+[Duas cópias até a migração](#duas-cópias-até-a-migração).
+
+## Como usar
+
+O pacote não está publicado em um registro, e nenhum app o instalou ainda: a instalação faz parte da
+migração e não foi testada. O caminho previsto é um app deste repositório declarar o pacote pelo
+caminho da pasta, no `package.json`:
+
+```json
+{
+  "dependencies": {
+    "@launchkit/design-system": "file:../design-system-launchkit"
+  }
+}
+```
+
+Depois importe a folha de estilos uma vez, na entrada do app, e os componentes onde precisar:
+
+```tsx
+import '@launchkit/design-system/styles.css'
+import { Button } from '@launchkit/design-system'
+
+<Button variant="outline">Salvar</Button>
+```
+
+O que o app precisa ter:
+
+- **Tailwind 4.** O pacote entrega o código-fonte, sem etapa de build. A folha de estilos importa o
+  Tailwind e aponta para os componentes do pacote, e é o Tailwind do app que gera as classes.
+- **As dependências de par**: `react`, `react-dom`, `i18next`, `react-i18next`, `react-hook-form` e
+  `next-themes`. O app e o pacote precisam usar a mesma instância de cada uma.
+- **A fonte Geist, se quiser a mesma tipografia.** A folha de estilos declara a família (`Geist`,
+  `Inter`, fonte do sistema) e não baixa nenhum arquivo de fonte.
+
+O tema escuro vale para tudo o que estiver dentro de um elemento com a classe `dark`.
+
+## Componentes
+
+Cada um tem uma página em **Componentes**, com as variantes, os estados e a tabela de propriedades.
+
+| Grupo | Componentes |
+| --- | --- |
+| Ações e formulário | Button, Input, Label, Checkbox, Switch, Select, Form, DurationInput |
+| Exibição | Avatar, Badge, Card, Progress, Separator, Skeleton, Table, Tabs |
+| Camadas | Dialog, Popover, Tooltip, DropdownMenu, Command, Sonner |
+| Datas | Calendar, MonthPicker, DatePickerInput, DateRangePicker |
+
+O componente da página Sonner é exportado como `Toaster`. Todos os nomes saem da mesma entrada,
+`@launchkit/design-system`; não há import por caminho interno.
+
+As páginas de **Fundamentos** mostram as cores, a tipografia e os raios.
+
+## Provedores
+
+### TooltipProvider
+
+O `Tooltip` precisa de um `TooltipProvider` acima dele. Monte um na raiz do app.
+
+### DesignSystemProvider
+
+Define o formato das datas nos componentes de data. É opcional: sem ele, o formato segue o idioma
+do i18n.
+
+| Propriedade | O que define | Quem lê |
+| --- | --- | --- |
+| `displayLocale` | O locale dos períodos, como `pt-BR` ou `en-US` | `DateRangePicker` |
+| `dateLocale` | A ordem de dia, mês e ano da data exibida | `DatePickerInput` |
+
+```tsx
+import { DesignSystemProvider, TooltipProvider } from '@launchkit/design-system'
+
+<DesignSystemProvider displayLocale="pt-BR" dateLocale="pt-BR">
+  <TooltipProvider>
+    <App />
+  </TooltipProvider>
+</DesignSystemProvider>
+```
+
+### Textos dos componentes de data
+
+O `DateRangePicker` lê os textos dele ("Aplicar", "Cancelar", "De", "Até") pelo `react-i18next`, nas
+chaves `common.dateRange.*` do namespace padrão. O `designSystemResources` traz esses textos em
+inglês (`en`) e em português (`pt-BR`). Carregue-os na instância do i18next do app:
+
+```ts
+import i18n from 'i18next'
+import { designSystemResources } from '@launchkit/design-system'
+
+for (const [language, bundle] of Object.entries(designSystemResources)) {
+  i18n.addResourceBundle(language, 'translation', bundle, true)
+}
+```
+
+O quarto argumento faz a mescla com o que o app já tem, sem apagar as outras chaves de `common`. Um
+texto que o app já definiu na mesma chave é mantido. Sem os textos carregados, o componente mostra
+a chave no lugar do texto e não quebra.
+
+## Duas cópias até a migração
+
+Os componentes existem em dois lugares:
+
+- `design-system-launchkit/src/components/ui`, deste pacote;
+- `frontend/src/components/ui`, que o app usa hoje.
+
+Os arquivos são iguais, a não ser pelos caminhos dos imports. Nada verifica isso de forma
+automática. **Até a migração, toda mudança em um componente tem de ser repetida na outra cópia**,
+junto com o teste dele.
+
+## Verificações
+
+Na pasta `design-system-launchkit`:
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run storybook` | Abre este Storybook na porta 6007 |
+| `npm run typecheck` | Verifica os tipos |
+| `npm test` | Roda os testes dos componentes e renderiza todas as histórias |
+| `npm run build-storybook` | Gera o Storybook estático |
+
+O CI roda as três últimas quando um pull request muda um arquivo da pasta.
