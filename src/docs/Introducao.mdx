@@ -13,9 +13,9 @@ O `frontend/` ainda não usa este pacote. Ele continua com a cópia dele dos com
 
 ## Como usar
 
-O pacote não está publicado em um registro, e nenhum app o instalou ainda: a instalação faz parte da
-migração e não foi testada. O caminho previsto é um app deste repositório declarar o pacote pelo
-caminho da pasta, no `package.json`:
+O pacote não está publicado em um registro, e nenhum app deste repositório o usa ainda: a troca faz
+parte da migração. Um app deste repositório declara o pacote pelo caminho da pasta, no
+`package.json`:
 
 ```json
 {
@@ -23,6 +23,25 @@ caminho da pasta, no `package.json`:
     "@launchkit/design-system": "file:../design-system-launchkit"
   }
 }
+```
+
+E, no `.npmrc` do app, faz o npm copiar a pasta em vez de criar um link para ela:
+
+```ini
+install-links=true
+```
+
+Sem essa linha, o npm cria um link para a pasta e não instala as dependências do pacote. Num clone
+novo, o build do app falha porque não encontra essas dependências. Se a pasta do pacote já tiver o
+próprio `node_modules`, o build passa, mas o app carrega dois Reacts e a tela fica em branco. Com a
+linha, as dependências do pacote vão para o `node_modules` do app, e o React é um só.
+
+A cópia não acompanha as mudanças feitas na pasta do pacote, e um `npm install` não a atualiza.
+Para trazer a versão nova, apague a cópia e instale de novo, na pasta do app:
+
+```bash
+rm -rf node_modules/@launchkit/design-system
+npm install
 ```
 
 Depois importe a folha de estilos uma vez, na entrada do app, e os componentes onde precisar:

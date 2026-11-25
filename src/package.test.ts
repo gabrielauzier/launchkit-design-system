@@ -108,4 +108,12 @@ describe('introduction page', () => {
       dependencies: { '@launchkit/design-system': 'file:../design-system-launchkit' },
     })
   })
+
+  it('tells the app to install the folder as a copy, not as a link', () => {
+    // A linked folder brings neither the package's dependencies nor a single
+    // copy of react; the app needs `install-links=true` in its own `.npmrc`.
+    const npmrc = /^```ini\n(.*?)\n```$/ms.exec(page)?.[1] ?? ''
+
+    expect(npmrc.trim()).toBe('install-links=true')
+  })
 })
