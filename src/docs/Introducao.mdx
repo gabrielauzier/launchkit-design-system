@@ -7,15 +7,14 @@ import { Meta } from '@storybook/addon-docs/blocks'
 Os 26 componentes de base e os tokens de cor, raio e tipografia do app, no pacote
 `@launchkit/design-system`.
 
-O `frontend/` ainda não usa este pacote. Ele continua com a cópia dele dos componentes em
-`frontend/src/components/ui`, e a troca dos imports fica para uma entrega posterior. Veja
-[Duas cópias até a migração](#duas-cópias-até-a-migração).
+O `frontend/` usa este pacote. Ele importa os componentes e a folha de estilos pela entrada do
+pacote e não tem mais uma cópia própria dos componentes. Uma correção feita aqui chega ao app
+depois que a cópia instalada é atualizada (veja [Como usar](#como-usar)).
 
 ## Como usar
 
-O pacote não está publicado em um registro, e nenhum app deste repositório o usa ainda: a troca faz
-parte da migração. Um app deste repositório declara o pacote pelo caminho da pasta, no
-`package.json`:
+O pacote não está publicado em um registro. Um app deste repositório declara o pacote pelo caminho
+da pasta, no `package.json`, como faz o `frontend/`:
 
 ```json
 {
@@ -43,6 +42,12 @@ Para trazer a versão nova, apague a cópia e instale de novo, na pasta do app:
 rm -rf node_modules/@launchkit/design-system
 npm install
 ```
+
+No `frontend/`, o script `npm run ds:refresh` faz os dois passos.
+
+No contêiner de desenvolvimento (`compose/dev`), o `node_modules` é instalado quando a imagem é
+construída e fica num volume próprio, que um reinício mantém. Depois de mudar o pacote, reconstrua a
+imagem e renove esse volume: `docker compose up --build --renew-anon-volumes frontend`.
 
 Depois importe a folha de estilos uma vez, na entrada do app, e os componentes onde precisar:
 
@@ -125,16 +130,8 @@ O quarto argumento faz a mescla com o que o app já tem, sem apagar as outras ch
 texto que o app já definiu na mesma chave é mantido. Sem os textos carregados, o componente mostra
 a chave no lugar do texto e não quebra.
 
-## Duas cópias até a migração
-
-Os componentes existem em dois lugares:
-
-- `design-system-launchkit/src/components/ui`, deste pacote;
-- `frontend/src/components/ui`, que o app usa hoje.
-
-Os arquivos são iguais, a não ser pelos caminhos dos imports. Nada verifica isso de forma
-automática. **Até a migração, toda mudança em um componente tem de ser repetida na outra cópia**,
-junto com o teste dele.
+O `frontend/` não carrega o `designSystemResources`: os arquivos de locale dele já definem as mesmas
+chaves, em inglês e em português.
 
 ## Verificações
 
@@ -147,4 +144,5 @@ Na pasta `design-system-launchkit`:
 | `npm test` | Roda os testes dos componentes e renderiza todas as histórias |
 | `npm run build-storybook` | Gera o Storybook estático |
 
-O CI roda as três últimas quando um pull request muda um arquivo da pasta.
+O CI roda as três últimas quando um pull request muda um arquivo da pasta. A mesma mudança também
+roda os jobs do `frontend/` e do desktop, que compilam o pacote.

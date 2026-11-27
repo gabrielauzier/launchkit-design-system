@@ -71,7 +71,7 @@ describe('introduction page', () => {
   const page = readFileSync(path.join(PACKAGE_ROOT, 'src/docs/Introducao.mdx'), 'utf8')
   const prose = page.replace(/\s+/g, ' ')
 
-  it('shows how to import the package, lists the 26 components and says the app does not use it yet', () => {
+  it('shows how to import the package, lists the 26 components and says the frontend consumes it', () => {
     // The usage example: the stylesheet, then a component, both by the
     // package name.
     const usage =
@@ -96,7 +96,30 @@ describe('introduction page', () => {
       .filter((name) => !new RegExp(`\\b${name}\\b`).test(components))
     expect(notListed).toEqual([])
 
-    expect(prose).toContain('O `frontend/` ainda não usa este pacote.')
+    expect(prose).toContain('O `frontend/` usa este pacote.')
+  })
+
+  // The app swapped its own copy for the package (AD-017); the page must not
+  // still describe two copies or an app that does not use it.
+  it.each([
+    ['the section on the two copies', /Duas cópias/i],
+    ['a sentence that the frontend does not use the package', /não usa(?:m)? (?:este|o) pacote/i],
+    ['a sentence that no app uses the package yet', /nenhum app deste repositório o usa/i],
+  ])('does not contain %s', (_case, pattern) => {
+    expect(prose).not.toMatch(pattern)
+  })
+
+  it('tells how to refresh the copy in the frontend and in its development container', () => {
+    const frontendManifest = JSON.parse(readFileSync(path.join(REPOSITORY_ROOT, 'frontend/package.json'), 'utf8')) as {
+      scripts: Record<string, string>
+    }
+
+    // The script the page names is the one the app defines.
+    expect(frontendManifest.scripts['ds:refresh']).toBe('rm -rf node_modules/@launchkit/design-system && npm install')
+    expect(prose).toContain('`npm run ds:refresh`')
+    // The container installs node_modules at image build, in an anonymous
+    // volume that a plain restart keeps.
+    expect(prose).toContain('`docker compose up --build --renew-anon-volumes frontend`')
   })
 
   it('states how to install the package: a dependency on its folder, by the package name', () => {
