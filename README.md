@@ -2,6 +2,8 @@
 
 The 26 base React components and the colour, radius and typography tokens shared by the apps built on [launchkit](https://github.com/gabrielauzier/launchkit), as the package `@launchkit/design-system`.
 
+Storybook: https://gabrielauzier.github.io/launchkit-design-system/
+
 The package ships its TypeScript and Tailwind CSS 4 source, with no build step. The consuming app compiles it with its own bundler.
 
 ## Install
@@ -34,7 +36,7 @@ The app provides the peer dependencies listed in `package.json` (React 19, i18ne
 | `npm test` | Runs the component tests and renders every story |
 | `npm run build-storybook` | Builds the static Storybook |
 
-The Storybook introduction page (`src/docs/Introducao.mdx`) documents usage, theming and i18n in detail.
+The Storybook introduction page (`src/docs/Introducao.mdx`) documents usage, theming and i18n in detail. Every push to `main` publishes the Storybook to GitHub Pages.
 
 ## Release
 
