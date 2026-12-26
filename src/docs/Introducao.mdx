@@ -7,47 +7,32 @@ import { Meta } from '@storybook/addon-docs/blocks'
 Os 26 componentes de base e os tokens de cor, raio e tipografia do app, no pacote
 `@launchkit/design-system`.
 
-O `frontend/` usa este pacote. Ele importa os componentes e a folha de estilos pela entrada do
-pacote e não tem mais uma cópia própria dos componentes. Uma correção feita aqui chega ao app
-depois que a cópia instalada é atualizada (veja [Como usar](#como-usar)).
+Um app importa os componentes e a folha de estilos pela entrada do pacote e não mantém uma cópia
+própria dos componentes. Uma correção feita aqui chega ao app quando ele passa a apontar para a tag
+nova (veja [Como usar](#como-usar)).
 
 ## Como usar
 
-O pacote não está publicado em um registro. Um app deste repositório declara o pacote pelo caminho
-da pasta, no `package.json`, como faz o `frontend/`:
+O pacote não está publicado em um registro. Um app declara o pacote pela tag do repositório git, no
+`package.json`:
 
 ```json
 {
   "dependencies": {
-    "@launchkit/design-system": "file:../design-system-launchkit"
+    "@launchkit/design-system": "github:gabrielauzier/launchkit-design-system#v0.1.0"
   }
 }
 ```
 
-E, no `.npmrc` do app, faz o npm copiar a pasta em vez de criar um link para ela:
+O npm baixa o código da tag, copia o pacote para o `node_modules` do app e instala ali as
+dependências dele, então o app carrega um React só. O `package-lock.json` do app guarda o commit da
+tag.
 
-```ini
-install-links=true
-```
+Para trazer uma versão nova, troque a tag no `package.json` do app e rode `npm install`.
 
-Sem essa linha, o npm cria um link para a pasta e não instala as dependências do pacote. Num clone
-novo, o build do app falha porque não encontra essas dependências. Se a pasta do pacote já tiver o
-próprio `node_modules`, o build passa, mas o app carrega dois Reacts e a tela fica em branco. Com a
-linha, as dependências do pacote vão para o `node_modules` do app, e o React é um só.
-
-A cópia não acompanha as mudanças feitas na pasta do pacote, e um `npm install` não a atualiza.
-Para trazer a versão nova, apague a cópia e instale de novo, na pasta do app:
-
-```bash
-rm -rf node_modules/@launchkit/design-system
-npm install
-```
-
-No `frontend/`, o script `npm run ds:refresh` faz os dois passos.
-
-No contêiner de desenvolvimento (`compose/dev`), o `node_modules` é instalado quando a imagem é
-construída e fica num volume próprio, que um reinício mantém. Depois de mudar o pacote, reconstrua a
-imagem e renove esse volume: `docker compose up --build --renew-anon-volumes frontend`.
+Para testar no app uma mudança que ainda não tem tag, aponte a dependência para um clone local
+deste repositório (`"file:../launchkit-design-system"`) e ponha `install-links=true` no `.npmrc` do
+app, para o npm copiar a pasta em vez de criar um link. Volte para a tag antes de fazer o commit.
 
 Depois importe a folha de estilos uma vez, na entrada do app, e os componentes onde precisar:
 
@@ -130,12 +115,12 @@ O quarto argumento faz a mescla com o que o app já tem, sem apagar as outras ch
 texto que o app já definiu na mesma chave é mantido. Sem os textos carregados, o componente mostra
 a chave no lugar do texto e não quebra.
 
-O `frontend/` não carrega o `designSystemResources`: os arquivos de locale dele já definem as mesmas
-chaves, em inglês e em português.
+Um app cujos arquivos de locale já definem as mesmas chaves, em inglês e em português, não precisa
+carregar o `designSystemResources`.
 
 ## Verificações
 
-Na pasta `design-system-launchkit`:
+Na raiz do repositório:
 
 | Comando | O que faz |
 | --- | --- |
@@ -144,5 +129,4 @@ Na pasta `design-system-launchkit`:
 | `npm test` | Roda os testes dos componentes e renderiza todas as histórias |
 | `npm run build-storybook` | Gera o Storybook estático |
 
-O CI roda as três últimas quando um pull request muda um arquivo da pasta. A mesma mudança também
-roda os jobs do `frontend/` e do desktop, que compilam o pacote.
+O CI roda as três últimas em todo pull request e em todo push para a `main`.

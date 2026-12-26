@@ -2,6 +2,12 @@
   "name": "@launchkit/design-system",
   "private": true,
   "version": "0.1.0",
+  "description": "Launchkit Design System: base React components, tokens and Storybook docs",
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabrielauzier/launchkit-design-system.git"
+  },
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

@@ -1,15 +1,14 @@
 /**
  * Facts about the package that live in one line of a config file or of the
  * introduction page, and that nothing else would miss if the line changed:
- * its name and folder, the port of its Storybook, and what the introduction
- * page has to tell the reader.
+ * its name, the port of its Storybook, and what the introduction page has to
+ * tell the reader.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const PACKAGE_ROOT = path.resolve(import.meta.dirname, '..')
-const REPOSITORY_ROOT = path.dirname(PACKAGE_ROOT)
 
 const manifest = JSON.parse(readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf8')) as {
   name: string
@@ -53,12 +52,8 @@ const componentModules = import.meta.glob<Record<string, unknown>>(
 )
 
 describe('package', () => {
-  it('is named @launchkit/design-system and lives in design-system-launchkit at the repository root', () => {
+  it('is named @launchkit/design-system', () => {
     expect(manifest.name).toBe('@launchkit/design-system')
-    expect(path.basename(PACKAGE_ROOT)).toBe('design-system-launchkit')
-    // The repository root is the folder that holds the app and the workflows.
-    expect(existsSync(path.join(REPOSITORY_ROOT, 'frontend'))).toBe(true)
-    expect(existsSync(path.join(REPOSITORY_ROOT, '.github'))).toBe(true)
   })
 
   it('serves its Storybook on port 6007', () => {
@@ -71,7 +66,7 @@ describe('introduction page', () => {
   const page = readFileSync(path.join(PACKAGE_ROOT, 'src/docs/Introducao.mdx'), 'utf8')
   const prose = page.replace(/\s+/g, ' ')
 
-  it('shows how to import the package, lists the 26 components and says the frontend consumes it', () => {
+  it('shows how to import the package, and lists the 26 components', () => {
     // The usage example: the stylesheet, then a component, both by the
     // package name.
     const usage =
@@ -95,48 +90,34 @@ describe('introduction page', () => {
       .map(({ module }) => MAIN_COMPONENT[module])
       .filter((name) => !new RegExp(`\\b${name}\\b`).test(components))
     expect(notListed).toEqual([])
-
-    expect(prose).toContain('O `frontend/` usa este pacote.')
   })
 
-  // The app swapped its own copy for the package (AD-017); the page must not
-  // still describe two copies or an app that does not use it.
+  // The package left the repository of the app; the page must not still
+  // describe an install from a sibling folder of that repository.
   it.each([
     ['the section on the two copies', /Duas cópias/i],
-    ['a sentence that the frontend does not use the package', /não usa(?:m)? (?:este|o) pacote/i],
-    ['a sentence that no app uses the package yet', /nenhum app deste repositório o usa/i],
+    ['the folder the package had in the repository of the app', /design-system-launchkit/],
+    ['the refresh script of the app', /ds:refresh/],
   ])('does not contain %s', (_case, pattern) => {
     expect(prose).not.toMatch(pattern)
   })
 
-  it('tells how to refresh the copy in the frontend and in its development container', () => {
-    const frontendManifest = JSON.parse(readFileSync(path.join(REPOSITORY_ROOT, 'frontend/package.json'), 'utf8')) as {
-      scripts: Record<string, string>
-    }
-
-    // The script the page names is the one the app defines.
-    expect(frontendManifest.scripts['ds:refresh']).toBe('rm -rf node_modules/@launchkit/design-system && npm install')
-    expect(prose).toContain('`npm run ds:refresh`')
-    // The container installs node_modules at image build, in an anonymous
-    // volume that a plain restart keeps.
-    expect(prose).toContain('`docker compose up --build --renew-anon-volumes frontend`')
-  })
-
-  it('states how to install the package: a dependency on its folder, by the package name', () => {
+  it('states how to install the package: a dependency on a tag of its git repository', () => {
     // The install block is the manifest fragment an app adds to its own
     // `package.json`.
     const fragment = /^```json\n(.*?)\n```$/ms.exec(page)?.[1] ?? '{}'
+    const spec = (JSON.parse(fragment) as { dependencies?: Record<string, string> }).dependencies?.[
+      '@launchkit/design-system'
+    ]
 
-    expect(JSON.parse(fragment)).toEqual({
-      dependencies: { '@launchkit/design-system': 'file:../design-system-launchkit' },
-    })
+    expect(spec).toMatch(/^github:gabrielauzier\/launchkit-design-system#v\d+\.\d+\.\d+$/)
+    expect(prose).toContain('troque a tag no `package.json` do app e rode `npm install`')
   })
 
-  it('tells the app to install the folder as a copy, not as a link', () => {
+  it('tells how to try an untagged change: a local clone installed as a copy, not as a link', () => {
     // A linked folder brings neither the package's dependencies nor a single
-    // copy of react; the app needs `install-links=true` in its own `.npmrc`.
-    const npmrc = /^```ini\n(.*?)\n```$/ms.exec(page)?.[1] ?? ''
-
-    expect(npmrc.trim()).toBe('install-links=true')
+    // copy of react.
+    expect(prose).toContain('`"file:../launchkit-design-system"`')
+    expect(prose).toContain('`install-links=true`')
   })
 })
