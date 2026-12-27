@@ -1,7 +1,7 @@
 {
   "name": "@launchkit/design-system",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Launchkit Design System: base React components, tokens and Storybook docs",
   "license": "AGPL-3.0",
   "repository": {
