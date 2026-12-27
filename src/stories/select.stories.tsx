@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../index'
+import { containerArg } from './container-arg'
 
 type SelectProps = ComponentProps<typeof Select>
 type TriggerSize = NonNullable<ComponentProps<typeof SelectTrigger>['size']>
@@ -70,6 +71,7 @@ const meta = {
       story: { inline: false, iframeHeight: 120 },
     },
   },
+  argTypes: { ...containerArg('SelectContent') },
   args: { disabled: false },
   render: (args) => <StatusSelect {...args} />,
 } satisfies Meta<typeof Select>

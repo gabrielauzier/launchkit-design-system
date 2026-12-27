@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Play } from 'lucide-react'
 
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../index'
+import { containerArg } from './container-arg'
 
 type TooltipSide = NonNullable<ComponentProps<typeof TooltipContent>['side']>
 
@@ -40,6 +41,7 @@ const meta = {
       </TooltipProvider>
     ),
   ],
+  argTypes: { ...containerArg('TooltipContent') },
   render: (args) => (
     <Tooltip {...args}>
       <TooltipTrigger asChild>

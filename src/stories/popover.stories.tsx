@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '../index'
+import { containerArg } from './container-arg'
 
 function EstimateField() {
   const id = useId()
@@ -36,6 +37,7 @@ const meta = {
       story: { inline: false, iframeHeight: 240 },
     },
   },
+  argTypes: { ...containerArg('PopoverContent') },
   render: (args) => (
     <Popover {...args}>
       <PopoverTrigger asChild>
