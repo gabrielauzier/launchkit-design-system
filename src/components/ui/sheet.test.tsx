@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 
@@ -83,5 +84,45 @@ describe('Sheet', () => {
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveAttribute('data-side', edge)
     expect(dialog).toHaveClass(`${edge}-0`)
+  })
+})
+
+function Contained({ contained }: { contained: boolean }) {
+  const [region, setRegion] = useState<HTMLElement | null>(null)
+  return (
+    <div data-testid="region" ref={setRegion}>
+      <Sheet defaultOpen>
+        <SheetContent container={contained ? region : undefined}>
+          <SheetTitle>About this screen</SheetTitle>
+          <SheetDescription>How to read the notes.</SheetDescription>
+        </SheetContent>
+      </Sheet>
+    </div>
+  )
+}
+
+describe('SheetContent container', () => {
+  const overlay = () => document.querySelector('[data-slot="sheet-overlay"]') as HTMLElement
+
+  it('renders the panel and its overlay inside the given element, covering it and not the viewport', () => {
+    renderWithProviders(<Contained contained />)
+
+    const region = screen.getByTestId('region')
+    const dialog = screen.getByRole('dialog')
+    expect(region).toContainElement(dialog)
+    expect(region).toContainElement(overlay())
+    expect(dialog).toHaveClass('absolute')
+    expect(dialog).not.toHaveClass('fixed')
+    expect(overlay()).toHaveClass('absolute')
+    expect(overlay()).not.toHaveClass('fixed')
+  })
+
+  it('renders the panel in the document body, fixed to the viewport, without one', () => {
+    renderWithProviders(<Contained contained={false} />)
+
+    const dialog = screen.getByRole('dialog')
+    expect(screen.getByTestId('region')).not.toContainElement(dialog)
+    expect(dialog).toHaveClass('fixed')
+    expect(overlay()).toHaveClass('fixed')
   })
 })

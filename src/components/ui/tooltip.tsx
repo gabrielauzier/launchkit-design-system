@@ -34,10 +34,14 @@ function TooltipContent({
   className,
   sideOffset = 6,
   children,
+  container,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+}: React.ComponentProps<typeof TooltipPrimitive.Content> & {
+  /** The element the layer renders in, for a region that goes fullscreen or sets its own tokens. Default: `document.body`. */
+  container?: Element | DocumentFragment | null
+}) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={container}>
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}

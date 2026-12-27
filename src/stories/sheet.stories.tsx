@@ -12,6 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '../index'
+import { containerArg } from './container-arg'
 
 type SheetSide = NonNullable<ComponentProps<typeof SheetContent>['side']>
 type SheetArgs = ComponentProps<typeof Sheet> & { side?: SheetSide }
@@ -54,6 +55,7 @@ const meta = {
     },
   },
   argTypes: {
+    ...containerArg('SheetContent', ' O painel e o fundo passam a cobrir esse elemento, que precisa ser posicionado.'),
     defaultOpen: { description: 'Começa aberto.' },
     open: { description: 'Estado controlado: aberto ou fechado.' },
     onOpenChange: { description: 'Avisa quando o painel abre ou fecha.' },

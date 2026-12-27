@@ -65,4 +65,18 @@ describe('open stories of the overlay components', () => {
     const popover = screen.getByRole('dialog')
     expect(within(popover).getByRole('option', { name: 'Site novo' })).toBeInTheDocument()
   })
+
+  // The four layers an app can place inside a region of its own.
+  it.each([
+    ['popover', popoverStories],
+    ['select', selectStories],
+    ['sheet', sheetStories],
+    ['tooltip', tooltipStories],
+  ])('%s: documents the container of its layer in the props table', (_name, stories) => {
+    const [primary] = Object.values(composeStories(stories)) as {
+      argTypes?: Record<string, { description?: string }>
+    }[]
+
+    expect(primary.argTypes?.container?.description).toMatch(/elemento em que a camada é desenhada/)
+  })
 })

@@ -41,15 +41,22 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  container,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   /** The edge of the screen the panel slides in from. */
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
+  /**
+   * The element the panel renders in, for a region that goes fullscreen or
+   * sets its own tokens. The panel and its overlay then cover that element,
+   * which must be positioned, not the viewport. Default: `document.body`.
+   */
+  container?: Element | DocumentFragment | null
 }) {
   return (
-    <SheetPrimitive.Portal data-slot="sheet-portal">
-      <SheetOverlay />
+    <SheetPrimitive.Portal data-slot="sheet-portal" container={container}>
+      <SheetOverlay className={container ? "absolute" : undefined} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
@@ -63,6 +70,7 @@ function SheetContent({
             "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
           side === "bottom" &&
             "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
+          container && "absolute",
           className
         )}
         {...props}
