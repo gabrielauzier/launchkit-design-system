@@ -13,7 +13,7 @@ The package is not published to a registry. Depend on a tag of this repository:
 ```json
 {
   "dependencies": {
-    "@launchkit/design-system": "github:gabrielauzier/launchkit-design-system#v0.1.0"
+    "@launchkit/design-system": "github:gabrielauzier/launchkit-design-system#v0.2.0"
   }
 }
 ```
