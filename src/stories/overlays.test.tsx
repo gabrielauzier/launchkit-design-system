@@ -14,6 +14,7 @@ import * as dialogStories from './dialog.stories'
 import * as dropdownMenuStories from './dropdown-menu.stories'
 import * as popoverStories from './popover.stories'
 import * as selectStories from './select.stories'
+import * as sheetStories from './sheet.stories'
 import * as tooltipStories from './tooltip.stories'
 
 setProjectAnnotations([preview])
@@ -23,6 +24,12 @@ describe('open stories of the overlay components', () => {
     await composeStories(dialogStories).Open.run()
 
     expect(screen.getByRole('dialog', { name: 'Excluir tarefa' })).toBeInTheDocument()
+  })
+
+  it('sheet: shows the panel with its title', async () => {
+    await composeStories(sheetStories).Open.run()
+
+    expect(screen.getByRole('dialog', { name: 'Sobre esta tela' })).toBeInTheDocument()
   })
 
   it('popover: shows the content of the popover', async () => {

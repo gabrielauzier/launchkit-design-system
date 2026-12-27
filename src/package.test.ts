@@ -38,11 +38,15 @@ const MAIN_COMPONENT: Record<string, string> = {
   progress: 'Progress',
   select: 'Select',
   separator: 'Separator',
+  sheet: 'Sheet',
   skeleton: 'Skeleton',
+  slider: 'Slider',
   sonner: 'Toaster',
   switch: 'Switch',
   table: 'Table',
   tabs: 'Tabs',
+  toggle: 'Toggle',
+  'toggle-group': 'ToggleGroup',
   tooltip: 'Tooltip',
 }
 
@@ -66,7 +70,7 @@ describe('introduction page', () => {
   const page = readFileSync(path.join(PACKAGE_ROOT, 'src/docs/Introducao.mdx'), 'utf8')
   const prose = page.replace(/\s+/g, ' ')
 
-  it('shows how to import the package, and lists the 26 components', () => {
+  it('shows how to import the package, and lists the 30 components', () => {
     // The usage example: the stylesheet, then a component, both by the
     // package name.
     const usage =
@@ -83,7 +87,7 @@ describe('introduction page', () => {
       module: /\/([^/]+)\.tsx$/.exec(file)?.[1] ?? file,
       exports,
     }))
-    expect(modules).toHaveLength(26)
+    expect(modules).toHaveLength(30)
     const notExported = modules.filter(({ module, exports }) => !(MAIN_COMPONENT[module] in exports))
     expect(notExported.map(({ module }) => module)).toEqual([])
     const notListed = modules

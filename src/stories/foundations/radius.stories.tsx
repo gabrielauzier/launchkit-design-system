@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-// The radius classes found in the 26 components of `components/ui`, plus the
+// The radius classes found in the 30 components of `components/ui`, plus the
 // steps of `styles/theme.css` no component uses yet. The seven steps from
 // `sm` to `4xl` derive from `--radius`; the others are fixed values. The class
 // names are written in full so that Tailwind generates them, and
 // `foundations.test.tsx` fails when a component uses a class missing here.
-const RADIUS_STEPS: { name: string; className: string; formula: string }[] = [
+// `corner` is the corner the sample reads its radius from, for the classes
+// that round one side only; the top left one when absent.
+const RADIUS_STEPS: {
+  name: string
+  className: string
+  formula: string
+  corner?: 'borderTopLeftRadius' | 'borderTopRightRadius'
+}[] = [
   { name: 'none', className: 'rounded-none', formula: '0' },
   { name: 'xs', className: 'rounded-xs', formula: '0.125rem, padrão do Tailwind' },
   { name: '[4px]', className: 'rounded-[4px]', formula: '4px, valor fixo' },
@@ -14,6 +21,13 @@ const RADIUS_STEPS: { name: string; className: string; formula: string }[] = [
   { name: 'sm', className: 'rounded-sm', formula: 'calc(var(--radius) - 4px)' },
   { name: 'md', className: 'rounded-md', formula: 'calc(var(--radius) - 2px)' },
   { name: 'lg', className: 'rounded-lg', formula: 'var(--radius)' },
+  { name: 'l-lg', className: 'rounded-l-lg', formula: 'var(--radius), só nos cantos da esquerda' },
+  {
+    name: 'r-lg',
+    className: 'rounded-r-lg',
+    formula: 'var(--radius), só nos cantos da direita',
+    corner: 'borderTopRightRadius',
+  },
   { name: 'xl', className: 'rounded-xl', formula: 'calc(var(--radius) + 4px)' },
   { name: '2xl', className: 'rounded-2xl', formula: 'calc(var(--radius) + 8px)' },
   { name: '3xl', className: 'rounded-3xl', formula: 'calc(var(--radius) + 12px)' },
@@ -22,13 +36,18 @@ const RADIUS_STEPS: { name: string; className: string; formula: string }[] = [
 ]
 
 /** A box with one radius step and the radius the browser computed for it. */
-function RadiusSample({ name, className, formula }: (typeof RADIUS_STEPS)[number]) {
+function RadiusSample({
+  name,
+  className,
+  formula,
+  corner = 'borderTopLeftRadius',
+}: (typeof RADIUS_STEPS)[number]) {
   const box = useRef<HTMLDivElement>(null)
   const [computed, setComputed] = useState('')
 
   useEffect(() => {
-    if (box.current) setComputed(getComputedStyle(box.current).borderTopLeftRadius)
-  }, [])
+    if (box.current) setComputed(getComputedStyle(box.current)[corner])
+  }, [corner])
 
   return (
     <li className="flex flex-col gap-2">
