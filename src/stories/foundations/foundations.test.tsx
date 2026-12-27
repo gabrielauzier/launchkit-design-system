@@ -40,7 +40,7 @@ const namedOnThePage = (className: string) =>
 
 it('shows on the radius page every radius class the components use', async () => {
   const inUse = classesInUse(RADIUS_CLASS)
-  expect(componentSources).toHaveLength(26)
+  expect(componentSources).toHaveLength(30)
   // The scan sees the theme steps and the classes outside the theme alike.
   expect(inUse).toEqual(
     expect.arrayContaining(['rounded-md', 'rounded-xs', 'rounded-full', 'rounded-none', 'rounded-[4px]']),

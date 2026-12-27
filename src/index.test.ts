@@ -1,5 +1,5 @@
 /**
- * The names the 26 modules of the app's components/ui export at runtime,
+ * The names the 30 modules of the app's components/ui export at runtime,
  * written out when the package was created. A literal list, not one derived
  * from the modules: `export *` drops a name two modules share without an
  * error, and only a list that does not come from the barrel notices.
@@ -61,8 +61,13 @@ const COMPONENT_NAMES = [
     'SelectTrigger', 'SelectValue',
   // separator
     'Separator',
+  // sheet
+    'Sheet', 'SheetClose', 'SheetContent', 'SheetDescription', 'SheetFooter',
+    'SheetHeader', 'SheetTitle', 'SheetTrigger',
   // skeleton
     'Skeleton',
+  // slider
+    'Slider',
   // sonner
     'Toaster',
   // switch
@@ -72,6 +77,10 @@ const COMPONENT_NAMES = [
     'TableCell', 'TableCaption',
   // tabs
     'Tabs', 'TabsList', 'TabsTrigger', 'TabsContent',
+  // toggle
+    'Toggle', 'toggleVariants',
+  // toggle-group
+    'ToggleGroup', 'ToggleGroupItem',
   // tooltip
     'Tooltip', 'TooltipTrigger', 'TooltipContent', 'TooltipProvider',
 ]
@@ -79,11 +88,11 @@ const COMPONENT_NAMES = [
 const PACKAGE_NAMES = ['DesignSystemProvider', 'useDisplayLocale', 'useDateLocale', 'designSystemResources']
 
 describe('entry point', () => {
-  it('exports every name of the 26 component modules', () => {
+  it('exports every name of the 30 component modules', () => {
     const exported: Record<string, unknown> = entryPoint
     const missing = COMPONENT_NAMES.filter((name) => exported[name] === undefined)
 
-    expect(COMPONENT_NAMES).toHaveLength(97)
+    expect(COMPONENT_NAMES).toHaveLength(110)
     expect(missing).toEqual([])
   })
 

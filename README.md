@@ -1,6 +1,6 @@
 # Launchkit Design System
 
-The 26 base React components and the colour, radius and typography tokens shared by the apps built on [launchkit](https://github.com/gabrielauzier/launchkit), as the package `@launchkit/design-system`.
+The 30 base React components and the colour, radius and typography tokens shared by the apps built on [launchkit](https://github.com/gabrielauzier/launchkit), as the package `@launchkit/design-system`.
 
 Storybook: https://gabrielauzier.github.io/launchkit-design-system/
 

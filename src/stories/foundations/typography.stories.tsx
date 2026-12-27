@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-// The text size classes found in the 26 components of `components/ui`, from
+// The text size classes found in the 30 components of `components/ui`, from
 // the smallest to the largest. The class names are written in full so that
 // Tailwind generates them.
 const TEXT_SIZES: { className: string; usedBy: string }[] = [

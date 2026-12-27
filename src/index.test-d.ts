@@ -6,7 +6,7 @@ import type { CalendarProps, DateRangePickerProps } from './index'
 // @ts-expect-error -- a name the package does not export must not compile.
 import type { ComponentThatDoesNotExist } from './index'
 
-/** The types the 26 modules export, which have no runtime value to assert on. */
+/** The types the 30 modules export, which have no runtime value to assert on. */
 export type ExportedTypes = [CalendarProps, DateRangePickerProps]
 
 // Used here so the only error on the import above is the missing export, not

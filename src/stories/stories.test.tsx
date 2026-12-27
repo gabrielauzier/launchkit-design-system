@@ -39,7 +39,7 @@ describe('completeness', () => {
     .map((path) => /\/([^/]+)\.tsx$/.exec(path)?.[1] ?? path)
     .sort()
 
-  it('has a stories file with a documentation page for each of the 26 components', () => {
+  it('has a stories file with a documentation page for each of the 30 components', () => {
     // A component's stories file sits at the top of this folder, is named
     // after the component file, and asks for a docs page with `autodocs`.
     const documented = Object.entries(storyModules).flatMap(([path, storyModule]) => {
@@ -48,12 +48,12 @@ describe('completeness', () => {
       return name && Array.isArray(tags) && tags.includes('autodocs') ? [name] : []
     })
 
-    expect(components).toHaveLength(26)
+    expect(components).toHaveLength(30)
     expect(components.filter((component) => !documented.includes(component))).toEqual([])
-    expect(documented.filter((name) => components.includes(name))).toHaveLength(26)
+    expect(documented.filter((name) => components.includes(name))).toHaveLength(30)
   })
 
-  it('documents at least one prop on the page of each of the 26 components', () => {
+  it('documents at least one prop on the page of each of the 30 components', () => {
     type DocumentedStory = { argTypes?: Record<string, { description?: string; type?: unknown }> }
 
     // The props table of a documentation page is the one of its first story.
@@ -66,7 +66,7 @@ describe('completeness', () => {
       return !rows.some((row) => Boolean(row.description) || Boolean(row.type))
     })
 
-    expect(components).toHaveLength(26)
+    expect(components).toHaveLength(30)
     expect(undocumented).toEqual([])
   })
 })
