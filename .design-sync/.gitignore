@@ -1,0 +1,6 @@
+sb-reference/
+learnings/
+.cache/
+node_modules
+# Written by build-dist.mjs
+dist/
