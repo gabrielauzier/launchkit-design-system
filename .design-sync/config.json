@@ -1,0 +1,70 @@
+{
+  "pkg": "@launchkit/design-system",
+  "globalName": "Launchkit",
+  "shape": "storybook",
+  "buildCmd": "node .design-sync/build-dist.mjs",
+  "entry": ".design-sync/dist/index.ts",
+  "storybookConfigDir": ".storybook",
+  "storybookStatic": ".design-sync/sb-reference",
+  "cssEntry": "styles.css",
+  "extraFonts": [
+    "../fonts.css"
+  ],
+  "extraEntries": [
+    "../preview-provider.tsx",
+    "sonner",
+    "next-themes",
+    "react-hook-form"
+  ],
+  "provider": {
+    "component": "LaunchkitPreviewProvider",
+    "props": {
+      "locale": "en"
+    }
+  },
+  "titleMap": {
+    "Sonner": "Toaster",
+    "Cores": null,
+    "Raio": null,
+    "Tipografia": null
+  },
+  "overrides": {
+    "Command": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Dialog": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "DropdownMenu": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Popover": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Select": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Sheet": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Tooltip": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "DateRangePicker": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "DatePickerInput": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    }
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}
